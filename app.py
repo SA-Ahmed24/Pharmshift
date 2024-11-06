@@ -3,7 +3,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.security import generate_password_hash
-from email_service import mail, send_verification_email, send_welcome_email
+from email_service import mail, send_verification_email, send_welcome_email, send_password_reset_email
 from config import Config
 
 class Base(DeclarativeBase):
@@ -49,7 +49,6 @@ def create_app():
             db.session.add(user)
             db.session.commit()
             
-            # Email verification temporarily disabled
             flash('Registration successful! You can now login.', 'success')
             return redirect(url_for('login'))
 
@@ -85,6 +84,52 @@ def create_app():
             flash('Invalid verification token', 'danger')
         
         return redirect(url_for('login'))
+
+    @app.route('/request-reset-password', methods=['GET', 'POST'])
+    def request_reset_password():
+        if request.method == 'POST':
+            email = request.form.get('email')
+            user = User.query.filter_by(email=email).first()
+            
+            if user:
+                send_password_reset_email(user)
+                db.session.commit()
+            
+            # Always show this message even if email doesn't exist (security best practice)
+            flash('If your email exists in our system, you will receive a password reset link.', 'info')
+            return redirect(url_for('login'))
+        
+        return render_template('request_reset.html')
+
+    @app.route('/reset-password/<token>', methods=['GET', 'POST'])
+    def reset_password(token):
+        user = User.query.filter_by(reset_token=token).first()
+        
+        if not user or not user.check_reset_token(token):
+            flash('Invalid or expired reset token', 'danger')
+            return redirect(url_for('login'))
+        
+        if request.method == 'POST':
+            password = request.form.get('password')
+            confirm_password = request.form.get('confirm_password')
+            
+            if password != confirm_password:
+                flash('Passwords do not match', 'danger')
+                return redirect(url_for('reset_password', token=token))
+            
+            if len(password) < 8:
+                flash('Password must be at least 8 characters long', 'danger')
+                return redirect(url_for('reset_password', token=token))
+            
+            user.set_password(password)
+            user.reset_token = None
+            user.reset_token_expiry = None
+            db.session.commit()
+            
+            flash('Your password has been reset successfully! You can now login.', 'success')
+            return redirect(url_for('login'))
+        
+        return render_template('reset_password.html')
 
     @app.route('/dashboard')
     @login_required
