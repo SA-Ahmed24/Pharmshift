@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from app import db
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -11,6 +11,8 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256))
     email_verified = db.Column(db.Boolean, default=True)  # Changed to True
     verification_token = db.Column(db.String(100), unique=True)
+    reset_token = db.Column(db.String(100), unique=True)
+    reset_token_expiry = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, password):
@@ -22,3 +24,13 @@ class User(UserMixin, db.Model):
     def generate_verification_token(self):
         self.verification_token = secrets.token_urlsafe(32)
         return self.verification_token
+
+    def generate_reset_token(self):
+        self.reset_token = secrets.token_urlsafe(32)
+        self.reset_token_expiry = datetime.utcnow() + timedelta(hours=1)
+        return self.reset_token
+
+    def check_reset_token(self, token):
+        return (self.reset_token == token and 
+                self.reset_token_expiry and 
+                self.reset_token_expiry > datetime.utcnow())

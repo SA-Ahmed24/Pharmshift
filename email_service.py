@@ -37,3 +37,25 @@ Best regards,
 Medical Education Team
 '''
     mail.send(msg)
+
+def send_password_reset_email(user):
+    token = user.generate_reset_token()
+    reset_url = url_for('reset_password', token=token, _external=True)
+    
+    msg = Message('Reset Your Password',
+                  recipients=[user.email])
+    
+    msg.body = f'''Hello {user.username},
+
+You have requested to reset your password. Please click on the following link to set a new password:
+
+{reset_url}
+
+This link will expire in 1 hour.
+
+If you did not request this password reset, please ignore this email.
+
+Best regards,
+Medical Education Team
+'''
+    mail.send(msg)
