@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h1>Welcome, {{ current_user.username }}!</h1>
+        <p class="lead">Access your medical education resources and track your progress here.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i data-feather="book-open" class="me-2"></i>
+                    Study Materials
+                </h5>
+                <p class="card-text">Access comprehensive OSCE preparation materials.</p>
+                <a href="#" class="btn btn-outline-primary">View Materials</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i data-feather="activity" class="me-2"></i>
+                    Practice Tests
+                </h5>
+                <p class="card-text">Take practice tests to assess your knowledge.</p>
+                <a href="#" class="btn btn-outline-primary">Start Practice</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i data-feather="user" class="me-2"></i>
+                    Profile
+                </h5>
+                <p class="card-text">Update your profile and preferences.</p>
+                <a href="#" class="btn btn-outline-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

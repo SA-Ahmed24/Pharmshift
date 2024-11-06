@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Email{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <i data-feather="mail" class="mb-4" style="width: 48px; height: 48px;"></i>
+    <h1 class="mb-4">Verify Your Email</h1>
+    <p class="lead">
+        We've sent a verification email to your address.<br>
+        Please check your inbox and click the verification link to complete your registration.
+    </p>
+    <div class="mt-4">
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Return to Home</a>
+    </div>
+</div>
+{% endblock %}
