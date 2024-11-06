@@ -22,7 +22,7 @@ def create_app():
 
     login_manager.login_view = 'login'
 
-    from models import User
+    from models import User, Review
 
     @login_manager.user_loader
     def load_user(id):
@@ -30,7 +30,8 @@ def create_app():
 
     @app.route('/')
     def home():
-        return render_template('home.html')
+        featured_reviews = Review.query.filter_by(is_featured=True).order_by(Review.created_at.desc()).limit(3).all()
+        return render_template('home.html', featured_reviews=featured_reviews)
 
     @app.route('/signup', methods=['GET', 'POST'])
     def signup():
@@ -95,7 +96,6 @@ def create_app():
                 send_password_reset_email(user)
                 db.session.commit()
             
-            # Always show this message even if email doesn't exist (security best practice)
             flash('If your email exists in our system, you will receive a password reset link.', 'info')
             return redirect(url_for('login'))
         
@@ -141,6 +141,39 @@ def create_app():
     def logout():
         logout_user()
         return redirect(url_for('home'))
+
+    @app.route('/reviews', methods=['GET'])
+    def reviews():
+        reviews = Review.query.order_by(Review.created_at.desc()).all()
+        return render_template('reviews.html', reviews=reviews)
+
+    @app.route('/reviews/add', methods=['GET', 'POST'])
+    @login_required
+    def add_review():
+        if request.method == 'POST':
+            content = request.form.get('content')
+            rating = request.form.get('rating')
+            
+            if not content or not rating:
+                flash('Please fill in all fields', 'danger')
+                return redirect(url_for('add_review'))
+            
+            try:
+                rating = int(rating)
+                if not (1 <= rating <= 5):
+                    raise ValueError
+            except ValueError:
+                flash('Rating must be between 1 and 5', 'danger')
+                return redirect(url_for('add_review'))
+            
+            review = Review(content=content, rating=rating, user_id=current_user.id)
+            db.session.add(review)
+            db.session.commit()
+            
+            flash('Your review has been added successfully!', 'success')
+            return redirect(url_for('reviews'))
+        
+        return render_template('add_review.html')
 
     with app.app_context():
         db.create_all()
