@@ -49,8 +49,8 @@ def create_app():
             db.session.add(user)
             db.session.commit()
             
-            send_verification_email(user)
-            flash('Please check your email to verify your account', 'info')
+            # Email verification temporarily disabled
+            flash('Registration successful! You can now login.', 'success')
             return redirect(url_for('login'))
 
         return render_template('signup.html')
@@ -63,10 +63,6 @@ def create_app():
             user = User.query.filter_by(email=email).first()
 
             if user and user.check_password(password):
-                if not user.email_verified:
-                    flash('Please verify your email first', 'warning')
-                    return redirect(url_for('login'))
-                
                 login_user(user)
                 return redirect(url_for('dashboard'))
             
