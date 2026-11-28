@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pythonlibs/
+
+# Environment
+.env
+.env.local
+
+# Replit / tooling caches
+.cache/
+.local/
+.upm/
+replit_zip_error_log.txt
+
+# Local databases
+*.db
+*.sqlite3
+
+# OS
+.DS_Store
