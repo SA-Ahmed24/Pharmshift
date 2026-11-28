@@ -27,6 +27,11 @@ Pharmacy students have to pass **OSCEs** (Objective Structured Clinical Examinat
 
 This repository contains the **platform MVP** that the simulator plugs into: accounts, secure auth flows, a student dashboard, and a community review system.
 
+<a href="docs/PharmShift-Pitch-Deck.pdf"><img src="docs/images/pitch-deck-cover.png" alt="PharmShift pitch deck" width="420" align="right"></a>
+
+📑 **Pitch deck:** the problem, market and product vision are laid out in the [23-slide PharmShift pitch deck](docs/PharmShift-Pitch-Deck.pdf).
+<br clear="right"/>
+
 ## What's built
 
 | Area | Details |
